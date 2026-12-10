@@ -1,0 +1,14 @@
+name: Apple lookup probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Single artist
+        run: |
+          curl -s -o one.json -w "HTTP %{http_code}\n" "https://itunes.apple.com/lookup?id=909253&entity=album&country=nz&limit=3&sort=recent"
+          head -c 400 one.json; echo
+      - name: Batch of artists
+        run: |
+          curl -s -o batch.json -w "HTTP %{http_code}\n" "https://itunes.apple.com/lookup?id=909253,155814,1419227,159260351,271256&entity=album&country=nz&limit=2&sort=recent"
+          python3 -c "import json;d=json.load(open('batch.json'));print('resultCount',d['resultCount']);[print(r.get('artistName'),'|',r.get('collectionName'),'|',r.get('releaseDate')) for r in d['results'] if r.get('wrapperType')=='collection']"
