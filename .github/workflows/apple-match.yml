@@ -1,0 +1,19 @@
+name: Apple barcode matching for Release Radar
+on:
+  schedule:
+    - cron: "15,45 * * * *"   # every 30 minutes, between the lookup runs
+  workflow_dispatch:
+concurrency:
+  group: apple-match
+  cancel-in-progress: false
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Propose Apple IDs from Deezer barcodes
+        env:
+          RADAR_URL: https://release-radar.iambrandonbeats.workers.dev
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: python3 apple_match.py
